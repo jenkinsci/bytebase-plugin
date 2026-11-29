@@ -91,11 +91,46 @@ An older Jenkins baseline, stale metadata, or a custom Update Center can prevent
 listing even after publication. Artifact availability and a live Plugin Manager
 installation are separate checks; record which checks were actually completed.
 
-## Verification before the first release
+## First official release verification — 2026-11-29
 
-On 2026-11-29, the canonical `master` commit was
-`2b0577362f3ee8e047cad74ad78689889537c30a` and its
-[Jenkins build #1](https://ci.jenkins.io/job/Plugins/job/bytebase-plugin/job/master/1/)
-reported success. No GitHub release, Artifactory release metadata, or `bytebase`
-Update Center entry existed at that point. This is a historical baseline, not the
-current release status; use the links above for current results.
+The first official version is
+[`17.v8c6d3fa_b_6f17`](https://github.com/jenkinsci/bytebase-plugin/releases/tag/17.v8c6d3fa_b_6f17),
+built from `8c6d3fab6f17dc9aa47c7ed96b2c5ff601cd5de8`.
+
+| Check | Evidence / result |
+| --- | --- |
+| GitHub Actions Java 21/25 | [Build passed](https://github.com/jenkinsci/bytebase-plugin/actions/runs/46277682399); each JDK ran 28 tests, 0 failures/errors, 1 skipped localization test |
+| Jenkins CI on the released commit | [Jenkins checks passed](https://github.com/jenkinsci/bytebase-plugin/commit/8c6d3fab6f17dc9aa47c7ed96b2c5ff601cd5de8/checks), including Java 21/25 |
+| CD validation | [Validation passed](https://github.com/jenkinsci/bytebase-plugin/actions/runs/46278059646) with `CI_STATUS: success`; release correctly skipped in validation mode |
+| Publication | [Release workflow passed](https://github.com/jenkinsci/bytebase-plugin/actions/runs/46278130765); GitHub tag and Artifactory metadata match the version above |
+| Artifact integrity | HPI SHA-256: `14fb13e5f435431e6d9fcf8302e955fb3dd8a74cd85077bc88582a3e5eaea83d`; matches Artifactory and Update Center metadata |
+| Official Update Center | `bytebase` entry present, requires Jenkins `2.555.3`, with the expected version, download URL, and three mandatory dependencies |
+| Lab Plugin Manager | Jenkins `2.568.3` reports the official version active/enabled, no failed plugins, and no pending restart |
+| Existing configuration | Both saved Bytebase connections preserved; configuration XML matches the pre-upgrade backup; both connection tests succeeded against Bytebase `3.22.1` |
+| Existing Freestyle job | [SQL review #4 passed](https://jenkins.apps.drgdevlab.com/job/bytebase-plugin-poc/job/native-sql-check-freestyle/4/) without resaving its plugin configuration |
+| Pipeline | [Official release verification #2 passed](https://jenkins.apps.drgdevlab.com/job/bytebase-plugin-poc/job/official-release-verification/2/) reviews SQL with `FAIL_ON_ERROR` and archives its report |
+
+The lab was initially upgraded by uploading the official Artifactory HPI while
+Update Center metadata was propagating. After a safe restart, the controller's
+refreshed official Update Center also resolved the same version and download URL.
+The installed Plugin Manager page was verified over authenticated HTTP/API;
+browser rendering was not tested because browser automation was unavailable.
+
+The Pipeline's first review was rejected for missing table/column comments, and
+its failure report was preserved. The fixture was then corrected to satisfy the
+existing Bytebase policies; the quality gate and server policies were not relaxed.
+These checks call SQL review only and do not execute the reviewed SQL on a database.
+The earlier live rollout evidence remains in [live-delivery.md](live-delivery.md).
+
+### Security verification
+
+The [Jenkins Security Scan on the released commit](https://github.com/jenkinsci/bytebase-plugin/actions/runs/46277682729)
+completed successfully. Its uploaded analysis reports 9 rules, 0 findings, and no
+analysis error or warning. GitHub Code Scanning, Dependabot, and secret scanning
+reported 0 alerts on 2026-11-29. No alerts were suppressed or dismissed to obtain
+that result. Dependabot security updates and secret scanning push protection are
+enabled on the canonical repository.
+
+This records automated scan coverage and observed results, not a claim that the
+plugin has no vulnerabilities. Report suspected vulnerabilities through the
+[Jenkins security reporting process](https://www.jenkins.io/security/reporting/).

@@ -7,11 +7,16 @@ Bytebase CLI, Go, or a container runtime.
 [Configuration reference](docs/reference.md) · [Pipeline example](examples/Jenkinsfile) ·
 [CLI feature mapping](docs/action-migration.md) · [Publishing](docs/publishing.md)
 
-The plugin is hosted at [jenkinsci/bytebase-plugin](https://github.com/jenkinsci/bytebase-plugin).
+Bytebase is available from the Jenkins Update Center. On **Jenkins 2.555.3 or
+newer**, open **Manage Jenkins → Plugins → Available plugins**, search for
+**Bytebase**, and install it with its dependencies. Java 21 or 25 is required.
+If it is not listed, refresh the update information under **Advanced settings**.
+
+[Plugin page](https://plugins.jenkins.io/bytebase/) ·
+[Official releases](https://github.com/jenkinsci/bytebase-plugin/releases)
+
 Official releases use the Jenkins JEP-229 delivery workflow. See the
-[publishing guide](docs/publishing.md) for release prerequisites and installation
-verification; hosting approval alone does not make a release available in the
-Jenkins Update Center.
+[publishing guide](docs/publishing.md) for release and installation verification.
 
 ## Configure a connection
 
@@ -156,10 +161,10 @@ execution, interruption, and inspection. [Lab evidence](docs/live-delivery.md)
 records the versions tested in the earlier PoC; those results do not replace
 public CI or the Jenkins Hosting Team's security review.
 
-Release builds are prepared for JEP-229 through GitHub Actions, with manual
-`workflow_dispatch` only. A release requires approved hosting, release permissions,
-and a successful Jenkins CI build; the workflow cannot publish from the personal
-repository. See [publishing](docs/publishing.md) for the submission and release steps.
+Releases use JEP-229 through GitHub Actions, with manual `workflow_dispatch`
+only. Each release requires a successful Jenkins CI build on the canonical
+`master` commit. See [publishing](docs/publishing.md) for the release procedure
+and verified first-release evidence.
 
 ## Support and license
 
