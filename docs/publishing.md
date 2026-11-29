@@ -75,6 +75,14 @@ entry in [Update Center JSON](https://updates.jenkins.io/current/update-center.a
 Its version, required Jenkins version, dependencies, and download URL should agree
 with the published artifact. Metadata propagation can lag behind Artifactory.
 
+The catalog API and HTML plugin page update separately. The
+[plugin site build](https://github.com/jenkins-infra/plugin-site/blob/main/Jenkinsfile)
+is scheduled every three hours. A new release can therefore be installable from
+Update Center before its HTML page exists. Check the actual page response as well
+as [catalog API metadata](https://plugins.jenkins.io/api/plugin/bytebase); a working
+API alone does not prove the HTML page is available. Do not republish the same
+plugin just to refresh the website.
+
 On a Jenkins controller running **2.555.3 or newer** with Java 21 or 25:
 
 1. Go to **Manage Jenkins → Plugins → Advanced settings** and refresh the update
@@ -105,6 +113,7 @@ built from `8c6d3fab6f17dc9aa47c7ed96b2c5ff601cd5de8`.
 | Publication | [Release workflow passed](https://github.com/jenkinsci/bytebase-plugin/actions/runs/46278130765); GitHub tag and Artifactory metadata match the version above |
 | Artifact integrity | HPI SHA-256: `14fb13e5f435431e6d9fcf8302e955fb3dd8a74cd85077bc88582a3e5eaea83d`; matches Artifactory and Update Center metadata |
 | Official Update Center | `bytebase` entry present, requires Jenkins `2.555.3`, with the expected version, download URL, and three mandatory dependencies |
+| Plugin catalog API | At the 2026-11-29 16:09 UTC check, returned the official version and rendered README from the canonical repository |
 | Lab Plugin Manager | Jenkins `2.568.3` reports the official version active/enabled, no failed plugins, and no pending restart |
 | Existing configuration | Both saved Bytebase connections preserved; configuration XML matches the pre-upgrade backup; both connection tests succeeded against Bytebase `3.22.1` |
 | Existing Freestyle job | [SQL review #4 passed](https://jenkins.apps.drgdevlab.com/job/bytebase-plugin-poc/job/native-sql-check-freestyle/4/) without resaving its plugin configuration |

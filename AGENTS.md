@@ -10,7 +10,7 @@
 
 ## Editing and verification
 
-- Run `python3 scripts/check-harness.py` for documentation drift and `mvn -B -ntp clean verify` for the harness, formatting, static analysis, and packaging. Use `mvn -B -ntp spotless:apply` to format Java/POM changes.
+- Run `python3 -m unittest discover -s scripts` and `python3 scripts/check-harness.py` for the guidance checker and documentation drift. Run `mvn -B -ntp clean verify` for the Jenkins harness, formatting, static analysis, and packaging. Use `mvn -B -ntp spotless:apply` to format Java/POM changes.
 - Keep persisted class/package names, data-bound property names, symbols, and Jelly paths compatible. Read [the migration failure note](docs/failures/persisted-configuration.md) before changing these surfaces.
 - Tests are grouped by behavior and share package-private fixtures. Keep each test's Jenkins instance and mock server isolated; do not use shared mutable global state or inherited test methods.
 - Preserve credential permission/domain checks, POST requirements, workspace boundaries, and quality gates when reorganizing code. Verify changed behavior with the relevant suites, then run the full CI Java matrix.
