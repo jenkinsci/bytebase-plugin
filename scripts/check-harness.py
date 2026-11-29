@@ -44,7 +44,10 @@ def check(root):
     docs = [root / "AGENTS.md", root / "README.md", *sorted((root / "docs").rglob("*.md"))]
     for path in docs:
         content = path.read_text()
-        for target in re.findall(r"\]\(([^)]+)\)", content):
+        # Match ordinary inline links, including angle-bracket paths and titles.
+        # Leave complex Markdown constructs to a Markdown-aware renderer.
+        links = r'\]\((<[^<>\n]+>|[^()\s]+)(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^()\n]*\)))?\)'
+        for target in re.findall(links, content):
             target = target.strip().strip("<>")
             url = urlsplit(target)
             if url.scheme or url.netloc or not url.path:
