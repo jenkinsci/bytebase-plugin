@@ -1,177 +1,101 @@
-# Jenkins hosting and Bytebase releases
+# Bytebase releases
 
-This guide was checked on 2026-11-07 against the
-[hosting guide](https://www.jenkins.io/doc/developer/publishing/requesting-hosting/)
-and [official request form](https://github.com/jenkins-infra/repository-permissions-updater/blob/master/.github/ISSUE_TEMPLATE/1-hosting-request.yml).
+Bytebase is hosted at [jenkinsci/bytebase-plugin](https://github.com/jenkinsci/bytebase-plugin).
+[Hosting request #5434](https://github.com/jenkins-infra/repository-permissions-updater/issues/5434)
+is complete, and [release permissions #5487](https://github.com/jenkins-infra/repository-permissions-updater/pull/5487)
+was merged on 2026-11-27. The canonical repository is independent of the original
+personal repository.
 
-The submitted request is [Hosting Request #5434](https://github.com/jenkins-infra/repository-permissions-updater/issues/5434).
-Use that issue for current review status; submission and automated checks do not
-constitute hosting approval or a plugin release.
-
-## Identity and repositories
+## Release configuration
 
 | Item | Value |
 | --- | --- |
 | Plugin ID / artifactId | `bytebase` |
 | Maven groupId | `io.jenkins.plugins` |
-| Current repository | `https://github.com/longhn0710/bytebase-plugin` |
-| Requested repository | `jenkinsci/bytebase-plugin` |
-| GitHub maintainer | `@longhn0710` |
-| Confirmed Jenkins community username | `longhn0710` |
-| Release method | JEP-229 through manually triggered GitHub Actions |
+| Repository | `jenkinsci/bytebase-plugin` |
+| Default / release branch | `master` |
+| Maintainer GitHub / Jenkins community account | `longhn0710` |
+| Release method | JEP-229, manually dispatched GitHub Actions |
+| Development version | `999999-SNAPSHOT` |
+| Release version | `N.v<commit>`, generated from Git history |
+| Minimum Jenkins version | `2.555.3` |
+| Build matrix | Java 21 and 25 |
 
-POM/SCM and CODEOWNERS declare the requested jenkinsci target to satisfy hosting
-checks. This does not assert that the fork or developer team exists. Keep the
-personal Git remote until hosting is confirmed.
+The [CD workflow](../.github/workflows/cd.yaml) uses the official Jenkins reusable
+workflow. It defaults to validation only, permits releases only from `master` in
+the canonical repository, and serializes invocations. It deliberately has no
+`check_run` trigger: merging a PR does not automatically publish a release.
 
-## Hosting and release procedure
+The POM, `.mvn/extensions.xml`, and `.mvn/maven.config` already configure automatic
+versioning. Do not create a manual `1.0` tag, use `maven-release-plugin`, or deploy
+from a developer machine. Follow the
+[official CD guide](https://www.jenkins.io/doc/developer/publishing/releasing-cd/)
+when changing this configuration. Changes enabling CD require Hosting Team review;
+hosting and the existing CD permission grant are recorded above.
 
-1. Sign in to [Jenkins Jira](https://issues.jenkins.io) at least once with community
-   account longhn0710. Account creation alone does not prove Jira has received the
-   user; the checker's account data may refresh hourly. JEP-229 does not require
-   personal release credentials in the workflow.
-2. Review, commit, and push the plugin source to the public repository. Exclude
-   target/, work/, credentials, and private lab delivery bundles. The repository
-   initially contained only LICENSE/README; source was published through
-   [PR #1](https://github.com/longhn0710/bytebase-plugin/pull/1).
-3. Let the GitHub build matrix and Jenkins Security Scan complete and address findings.
-4. Run the official hosting checker against the pushed source with a GitHub API
-   token. No special token scope is required to read a public repository:
+Jenkins infrastructure provisions `MAVEN_USERNAME` and `MAVEN_TOKEN` as repository
+Actions secrets. Both were present on 2026-11-29. Do not copy personal credentials
+or lab Jenkins credentials into the workflow. If infrastructure secrets are
+missing or invalid, follow the official guide's troubleshooting procedure.
 
-   ```sh
-   git clone https://github.com/jenkins-infra/repository-permissions-updater.git
-   cd repository-permissions-updater
-   ./bin/check-hosting.sh \
-     --repository-url https://github.com/longhn0710/bytebase-plugin \
-     --new-repository-name bytebase-plugin \
-     --github-user longhn0710 \
-     --jenkins-user longhn0710
-   ```
+## First release and subsequent releases
 
-   The checker currently requires Java 25+ and Maven. Use an authenticated GitHub
-   CLI or configure the token as described in the
-   [official instructions](https://github.com/jenkins-infra/repository-permissions-updater#running-the-hosting-checks-locally).
-   Never put it in source or a hosting request. Exit 0 means checks completed with
-   no Required findings; exit 1 means Required findings, exit 2 means authentication
-   is missing, and exit 3 means checks did not all complete. A source-only local
-   audit does not replace remote, account, and history verification.
-5. Open the [Hosting request form](https://github.com/jenkins-infra/repository-permissions-updater/issues/new?template=1-hosting-request.yml)
-   with the values below. Check the hosting-checks confirmation only after step 4 passes.
-6. Respond to the Hosting Team and address review/security requests. The documented
-   `/hosting re-check` comment reruns the bot. Do not claim human security approval
-   based only on a local or automated scan.
-7. After approval, accept the jenkinsci invitation, verify the fork, and confirm
-   that the release-permissions PR has merged. If no PR is generated, follow the
-   [permissions repository instructions](https://github.com/jenkins-infra/repository-permissions-updater).
-   GitHub access and Maven release permissions are separate.
-8. Update remotes only after verifying the new repository. If the Hosting Team
-   requests deleting/reforking the personal repository to fix the fork network,
-   handle that separately after confirming the canonical copy and a backup.
-   Do not automate repository deletion.
-9. Verify that ci.jenkins.io discovers the repository and buildPlugin passes. The
-   Hosting Team must review CD setup before it is merged/enabled for release,
-   following the [CD guide](https://www.jenkins.io/doc/developer/publishing/releasing-cd/).
-10. Run **Release plugin** with validate_only=true first. After validation and release
-    notes are correct, run with validate_only=false to publish. Jenkins infrastructure
-    manages release secrets after CD permission is granted. Lab Jenkins API credentials
-    are unrelated to Maven/GitHub release authentication.
-11. Verify the version in Artifactory, the GitHub release, and
-    `https://plugins.jenkins.io/bytebase/`. Hosting approval alone does not put a
-    plugin in the Update Center; a valid release and metadata refresh are required.
+1. Merge reviewed changes into `master`. Confirm the **Jenkins** check from
+   `ci.jenkins.io` succeeds on that exact commit, including the Java 21/25 matrix.
+   GitHub Actions builds alone do not satisfy the reusable CD workflow's gate.
+2. Open [Release plugin](https://github.com/jenkinsci/bytebase-plugin/actions/workflows/cd.yaml),
+   choose `master`, leave `validate_only` checked, and run the workflow.
+3. Inspect the validation summary and draft release notes. Validation creates or
+   updates the `next` draft but does not upload a plugin. Confirm the expected
+   Jenkins CI status and release contents before continuing.
+4. Run the same workflow on `master` with `validate_only` unchecked. Inspect both
+   the validation and release jobs; a successful validation with a skipped release
+   job is not a published release. Manual dispatch does not require an interesting
+   PR label. Do not dispatch again while a release is in progress.
+5. Confirm the generated GitHub release/tag and matching version in
+   [Artifactory metadata](https://repo.jenkins-ci.org/releases/io/jenkins/plugins/bytebase/maven-metadata.xml).
+   Published versions cannot be overwritten. Fixes require another commit and release.
+6. Allow the Jenkins distribution metadata to refresh, then verify the plugin in
+   the Update Center and Plugin Manager as described below. Do not claim the
+   plugin is installable from the Update Center until its metadata is present.
 
-## Hosting request fields
+CLI equivalents (authenticated GitHub CLI with repository access):
 
-Title: **Hosting request for Bytebase**
+```sh
+gh workflow run cd.yaml --repo jenkinsci/bytebase-plugin --ref master -f validate_only=true
+gh run list --repo jenkinsci/bytebase-plugin --workflow cd.yaml
+# After reviewing the completed validation and draft:
+gh workflow run cd.yaml --repo jenkinsci/bytebase-plugin --ref master -f validate_only=false
+```
 
-### Repository URL
+## Update Center and Plugin Manager verification
 
-https://github.com/longhn0710/bytebase-plugin
+Check [the plugin page](https://plugins.jenkins.io/bytebase/) and the `bytebase`
+entry in [Update Center JSON](https://updates.jenkins.io/current/update-center.actual.json).
+Its version, required Jenkins version, dependencies, and download URL should agree
+with the published artifact. Metadata propagation can lag behind Artifactory.
 
-### New Repository Name
+On a Jenkins controller running **2.555.3 or newer** with Java 21 or 25:
 
-bytebase-plugin
+1. Go to **Manage Jenkins → Plugins → Advanced settings** and refresh the update
+   information using the official Jenkins Update Center.
+2. Under **Available plugins**, search for **Bytebase** and verify the expected
+   version. If already installed, inspect **Installed plugins** or **Updates**.
+3. Install the plugin and its dependencies, restart if requested, and confirm it
+   is enabled without failed dependency or loading messages.
+4. Confirm **Manage Jenkins → System → Bytebase** is available and that the Pipeline
+   Snippet Generator offers `bytebase`. Follow the [README](../README.md) to configure
+   a connection and test authentication against a Bytebase instance.
 
-### Description
+An older Jenkins baseline, stale metadata, or a custom Update Center can prevent
+listing even after publication. Artifact availability and a live Plugin Manager
+installation are separate checks; record which checks were actually completed.
 
-Bytebase provides native SQL review and staged database rollout for Jenkins
-Pipeline and Freestyle jobs. It calls Bytebase Connect RPC directly, without
-requiring bytebase-action, Go, or a container runtime on build agents.
+## Verification before the first release
 
-Named Jenkins connections select service account credentials stored in Jenkins.
-The plugin supports SQL quality gates, creating releases/plans/rollouts, executing
-an existing plan through a selected environment, bounded polling and cancellation,
-and persisted build reports. Bytebase enforces project access, approval policies,
-and SQL execution. Optional read-only Oracle inspection validates target metadata
-and rollout task state.
-
-Compared with wrapping bytebase-action in shell steps or composing generic HTTP
-requests, the plugin supplies Jenkins credential integration, workspace/agent file
-access, Bytebase resource lifecycle handling, cancellation, and Pipeline/Freestyle
-configuration as one implementation. It integrates with the Bytebase control plane
-rather than providing a separate SQL migration engine.
-
-Use GitHub Issues for non-security reports. The source is MIT licensed. Linux
-Java 21/25 buildPlugin CI and Jenkins Security Scan are configured. JEP-229 is prepared
-for manual GitHub Actions releases. The Hosting Team must review that setup before
-release permissions are enabled. Public CI and hosting/security checks must be
-assessed against the submitted commit; private lab results are supplementary.
-
-### GitHub and Jenkins project users
-
-@longhn0710 longhn0710
-
-### Automated release via GitHub Actions (recommended)
-
-Yes
-
-### Hosting checks
-
-- [ ] I have run the hosting checks locally against this repository and fixed all issues marked Required.
-
-This reusable example stays unchecked. The actual submission may check it only
-when the full official checker has succeeded for the submitted source.
-
-## Build and versioning configuration
-
-The hosting preparation uses parent POM 6.2250, baseline 2.555.3, BOM 2.555.x, and
-Java 21/25 to meet the checked
-[hosting requirements](https://github.com/jenkins-infra/repository-permissions-updater/blob/master/src/main/java/io/jenkins/infra/repository_permissions_updater/hosting/Requirements.java).
-`999999-SNAPSHOT` is the local CD development version; published versions use
-`N.v<commit>`, rather than the lab's 0.2.x PoC versions. Do not release with an
-ad hoc `mvn deploy` command.
-
-The HTTP client uses `ProxyConfiguration.newHttpClientBuilder()` to honor the shared
-Jenkins controller network settings. Configure network routing in Jenkins rather
-than on individual Bytebase connections. The plugin has no separate proxy or custom
-header settings. Its request timeout and refusal to follow redirects remain enforced.
-
-## Recorded verification stages
-
-The official checker at commit `6b351f66e3cfd605dd8b3c67c7e0453f6d50cd60` was built
-with Java 25. Before source publication, it returned exit 1 with eight missing-file
-requirements against the old default branch. GitHub and Jenkins account verification
-completed without a missing-Jira-user finding.
-
-A temporary local snapshot then ran the official RequiredFiles, Maven, Jelly, and
-SourceCode verifiers: 0 Required, 2 Warning. That source-only audit did not cover
-remote accounts/history or constitute hosting approval.
-
-After PR #1 merged, the full remote checker returned **exit 0 with 0 Required**
-against master commit `506fc68d4c5721eed7e8a9eaf968b6558a5f2b76`. The
-[master Java 21/25 build](https://github.com/longhn0710/bytebase-plugin/actions/runs/42363494005)
-and [master security scan](https://github.com/longhn0710/bytebase-plugin/actions/runs/42363494240)
-passed; processed SARIF contained 0 findings. The hosting infrastructure's
-[security scan](https://github.com/jenkins-infra/repository-permissions-updater/actions/runs/42363866951)
-also passed and assigned security-audit-done to the submitted request.
-
-The initial submission also reported two recommendations. Follow-up changes replace
-the advanced credential ID textbox with the standard credentials selector, filtered
-by the selected connection URL and job permissions, and use the Jenkins HTTP client
-builder for shared controller network settings. Missing credential IDs remain visible
-on saved jobs to prevent accidental selection of a different account. The normal
-Pipeline flow continues to use only `serverName`.
-
-See the hosting issue and the repository's Actions runs for rechecks against the
-follow-up commit. Earlier checks above apply only to the commits named there. Checks
-were not bypassed or disabled. The hosting issue remains the authority for later
-review, fork, and permission decisions.
+On 2026-11-29, the canonical `master` commit was
+`2b0577362f3ee8e047cad74ad78689889537c30a` and its
+[Jenkins build #1](https://ci.jenkins.io/job/Plugins/job/bytebase-plugin/job/master/1/)
+reported success. No GitHub release, Artifactory release metadata, or `bytebase`
+Update Center entry existed at that point. This is a historical baseline, not the
+current release status; use the links above for current results.
