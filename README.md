@@ -7,9 +7,11 @@ Bytebase CLI, Go, or a container runtime.
 [Configuration reference](docs/reference.md) · [Pipeline example](examples/Jenkinsfile) ·
 [CLI feature mapping](docs/action-migration.md) · [Publishing](docs/publishing.md)
 
-The plugin is being prepared for Jenkins hosting and is not yet available from
-the Jenkins Update Center. The canonical repository URL in the POM and CODEOWNERS
-team are the requested Jenkins hosting targets; hosting has not yet been granted.
+The plugin is hosted at [jenkinsci/bytebase-plugin](https://github.com/jenkinsci/bytebase-plugin).
+Official releases use the Jenkins JEP-229 delivery workflow. See the
+[publishing guide](docs/publishing.md) for release prerequisites and installation
+verification; hosting approval alone does not make a release available in the
+Jenkins Update Center.
 
 ## Configure a connection
 
