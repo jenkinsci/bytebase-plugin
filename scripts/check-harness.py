@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Check installation guidance and repository navigation without dependencies."""
+"""Check Jenkins installation metadata and documented failure prevention."""
 
 import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
 
 
 def check(root):
@@ -41,30 +40,14 @@ def check(root):
                 "matching pom.xml; retain the installation sentence/table."
             )
 
-    docs = [root / "AGENTS.md", root / "README.md", *sorted((root / "docs").rglob("*.md"))]
-    for path in docs:
+    for path in sorted((root / "docs/failures").glob("*.md")):
         content = path.read_text()
-        # Match ordinary inline links, including angle-bracket paths and titles.
-        # Leave complex Markdown constructs to a Markdown-aware renderer.
-        links = r'\]\((<[^<>\n]+>|[^()\s]+)(?:\s+(?:"[^"\n]*"|\'[^\'\n]*\'|\([^()\n]*\)))?\)'
-        for target in re.findall(links, content):
-            target = target.strip().strip("<>")
-            url = urlsplit(target)
-            if url.scheme or url.netloc or not url.path:
-                continue
-            destination = path.parent / unquote(url.path)
-            if not destination.exists():
-                errors.append(
-                    f"{path.relative_to(root)}: broken local link {target!r}; "
-                    "update the link or restore its target."
-                )
-        if path.parent == root / "docs/failures":
-            prevention = re.search(r"^## Prevention\s*\n(.*?)(?=^## |\Z)", content, re.M | re.S)
-            if prevention is None or not prevention[1].strip():
-                errors.append(
-                    f"{path.relative_to(root)}: add a Prevention section naming "
-                    "the regression check or concrete manual verification."
-                )
+        prevention = re.search(r"^## Prevention\s*\n(.*?)(?=^## |\Z)", content, re.M | re.S)
+        if prevention is None or not prevention[1].strip():
+            errors.append(
+                f"{path.relative_to(root)}: add a Prevention section naming "
+                "the regression check or concrete manual verification."
+            )
     return errors
 
 
@@ -78,7 +61,7 @@ def main():
     if errors:
         print("Harness check failed:\n- " + "\n- ".join(errors), file=sys.stderr)
         return 1
-    print("Harness check passed: installation baseline, local links, and failure prevention notes.")
+    print("Harness check passed: installation baseline and failure prevention notes.")
     return 0
 
 

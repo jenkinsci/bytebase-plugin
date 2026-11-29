@@ -46,6 +46,7 @@ tests; a source method count alone does not prove that discovery still works.
 Use Java 21 or 25 and Maven. The normal commands are:
 
 ```sh
+python3 -m unittest discover -s scripts
 python3 scripts/check-harness.py
 mvn -B -ntp spotless:apply
 mvn -B -ntp clean verify
@@ -57,10 +58,13 @@ The parent POM supplies formatting, static analysis, injected tests, and HPI
 packaging; CI tests both JDKs. Do not add a second formatter or suppress existing
 checks to get a refactor through CI.
 
-The [guidance check](../scripts/check-harness.py) verifies the installation
-baseline in README/publishing against the POM, checks local file links in the
-agent/development/failure guidance, and requires each failure note to name its
-prevention. GitHub Actions runs it before the Maven build.
+The [guidance check](../scripts/check-harness.py) compares the installation
+baseline in README/publishing with the POM and requires a Prevention section in
+each failure note. Its regression tests cover metadata drift and valid Markdown
+examples. GitHub Actions runs those tests and the check before Maven.
+
+Documentation navigation remains a review responsibility. This script does not
+parse Markdown or validate links; it must not reject literal links in examples.
 
 Release validation and publication are separate; see
 [the CD validation failure](failures/cd-validation.md). Historical live rollout
@@ -68,9 +72,6 @@ evidence is in [live-delivery.md](live-delivery.md). Review-only smoke checks do
 not authorize or imply a database rollout.
 
 ## Standards used
-
-The [harness adoption report](harness-adoption.md) records the findings, checks
-and boundaries of this organizational change.
 
 - [Jenkins plugin development](https://www.jenkins.io/doc/developer/plugin-development/)
 - [Jenkins test harness](https://www.jenkins.io/doc/developer/testing/)
