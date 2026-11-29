@@ -28,6 +28,8 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+      - name: Check repository guidance
+        run: python3 scripts/check-harness.py
       - name: Build and verify
         run: mvn --batch-mode --no-transfer-progress clean verify
       - name: Archive test reports

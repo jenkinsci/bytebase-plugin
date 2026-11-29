@@ -155,6 +155,9 @@ Build and run tests with `mvn -B -ntp clean verify`; the artifact is
 `buildPlugin` library. GitHub Actions provide build verification and Jenkins
 Security Scan. Examples are consumer pipelines, separate from repository CI.
 
+See the [development guide](docs/development.md) for source boundaries, test
+suites, and repository guidance checks.
+
 API compatibility has been exercised against Bytebase 3.22.1. Harness tests cover
 credentials, connection selection, quality gates, resource creation, staged
 execution, interruption, and inspection. [Lab evidence](docs/live-delivery.md)
